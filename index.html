@@ -1,0 +1,1513 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COS — Continent OS</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    margin:0;
+    overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+body{
+    background:#182033;
+    color:white;
+    user-select:none;
+}
+
+#desktop{
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 20%,#4263eb,transparent 35%),
+        radial-gradient(circle at 80% 70%,#9c36b5,transparent 40%),
+        linear-gradient(135deg,#101828,#263b73);
+    transition:.4s;
+}
+
+/* TOP BAR */
+#topbar{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:30px;
+    background:rgba(20,20,25,.55);
+    backdrop-filter:blur(18px);
+    display:flex;
+    align-items:center;
+    padding:0 14px;
+    z-index:10000;
+    font-size:13px;
+}
+
+#cosLogo{
+    font-weight:bold;
+    margin-right:20px;
+}
+
+#clock{
+    margin-left:auto;
+}
+
+/* DESKTOP ICONS */
+.desktop-icons{
+    position:absolute;
+    top:55px;
+    left:25px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.desktop-icon{
+    width:80px;
+    text-align:center;
+    cursor:pointer;
+    padding:7px;
+    border-radius:10px;
+}
+
+.desktop-icon:hover{
+    background:rgba(255,255,255,.12);
+}
+
+.icon{
+    font-size:38px;
+    display:block;
+    margin-bottom:5px;
+}
+
+.label{
+    font-size:12px;
+}
+
+/* WINDOWS */
+.window{
+    position:absolute;
+    width:700px;
+    height:500px;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(30,30,38,.94);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);
+    overflow:hidden;
+    display:none;
+    flex-direction:column;
+    min-width:300px;
+    min-height:200px;
+}
+
+.window.active{
+    display:flex;
+}
+
+.titlebar{
+    height:42px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    padding:0 13px;
+    background:rgba(255,255,255,.07);
+    cursor:default;
+}
+
+.traffic{
+    display:flex;
+    gap:8px;
+}
+
+.traffic button{
+    width:13px;
+    height:13px;
+    border:0;
+    border-radius:50%;
+    padding:0;
+    cursor:pointer;
+}
+
+.close{
+    background:#ff5f57;
+}
+
+.minimize{
+    background:#ffbd2e;
+}
+
+.fullscreen{
+    background:#28c840;
+}
+
+.window-title{
+    margin:auto;
+    font-size:13px;
+    font-weight:600;
+}
+
+.window-content{
+    flex:1;
+    overflow:auto;
+    padding:20px;
+}
+
+/* SETTINGS */
+.setting-section{
+    background:rgba(255,255,255,.06);
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:18px;
+}
+
+.setting-section h2{
+    margin-top:0;
+}
+
+.wallpapers{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+.wallpaper{
+    height:100px;
+    border-radius:12px;
+    cursor:pointer;
+    border:2px solid transparent;
+}
+
+.wallpaper:hover{
+    border-color:white;
+}
+
+/* WALLPAPERS */
+.wp1{
+    background:linear-gradient(135deg,#111827,#2563eb,#9333ea);
+}
+
+.wp2{
+    background:linear-gradient(135deg,#ff512f,#dd2476,#7b2ff7);
+}
+
+.wp3{
+    background:linear-gradient(135deg,#00c6ff,#0072ff,#00f2fe);
+}
+
+.wp4{
+    background:linear-gradient(135deg,#11998e,#38ef7d,#f9f047);
+}
+
+.mesh1{
+    background:
+    radial-gradient(circle at 20% 30%,#ff6b6b 0 20%,transparent 50%),
+    radial-gradient(circle at 80% 20%,#845ef7 0 20%,transparent 50%),
+    radial-gradient(circle at 60% 80%,#22b8cf 0 20%,transparent 50%),
+    linear-gradient(135deg,#111827,#343a40);
+}
+
+.mesh2{
+    background:
+    radial-gradient(circle at 15% 80%,#ff922b 0 20%,transparent 52%),
+    radial-gradient(circle at 80% 20%,#f06595 0 20%,transparent 50%),
+    radial-gradient(circle at 60% 60%,#845ef7 0 25%,transparent 55%),
+    linear-gradient(135deg,#301934,#15152b);
+}
+
+.mesh3{
+    background:
+    radial-gradient(circle at 25% 20%,#12b886 0 20%,transparent 50%),
+    radial-gradient(circle at 85% 70%,#228be6 0 25%,transparent 55%),
+    radial-gradient(circle at 50% 90%,#be4bdb 0 20%,transparent 55%),
+    linear-gradient(135deg,#071a2b,#102a43);
+}
+
+.mesh4{
+    background:
+    radial-gradient(circle at 80% 25%,#fcc419 0 18%,transparent 50%),
+    radial-gradient(circle at 20% 75%,#f03e3e 0 23%,transparent 55%),
+    radial-gradient(circle at 55% 50%,#7048e8 0 25%,transparent 55%),
+    linear-gradient(135deg,#19162b,#32194f);
+}
+
+/* CONTROL CENTER */
+#controlCenter{
+    position:fixed;
+    right:15px;
+    top:42px;
+    width:300px;
+    background:rgba(30,30,35,.9);
+    backdrop-filter:blur(20px);
+    border-radius:18px;
+    padding:18px;
+    display:none;
+    z-index:9000;
+    box-shadow:0 15px 50px rgba(0,0,0,.4);
+}
+
+#controlCenter h3{
+    margin-top:0;
+}
+
+.wifi{
+    padding:14px;
+    border-radius:12px;
+    background:rgba(255,255,255,.08);
+    cursor:pointer;
+}
+
+.wifi:hover{
+    background:rgba(255,255,255,.15);
+}
+
+.status{
+    margin-top:10px;
+    font-size:13px;
+    opacity:.8;
+}
+
+/* SHELF */
+#shelf{
+    position:fixed;
+    bottom:10px;
+    left:50%;
+    transform:translateX(-50%);
+    height:65px;
+    padding:8px 13px;
+    border-radius:20px;
+    background:rgba(30,30,35,.72);
+    backdrop-filter:blur(22px);
+    border:1px solid rgba(255,255,255,.15);
+    display:flex;
+    gap:10px;
+    align-items:center;
+    z-index:8000;
+    transition:.25s;
+}
+
+.shelf-icon{
+    width:48px;
+    height:48px;
+    border-radius:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:27px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.shelf-icon:hover{
+    transform:translateY(-5px) scale(1.08);
+    background:rgba(255,255,255,.13);
+}
+
+.hidden-shelf{
+    transform:translate(-50%,100px);
+}
+
+/* JAPSTORE */
+.store-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+}
+
+.game-card{
+    background:rgba(255,255,255,.07);
+    padding:15px;
+    border-radius:15px;
+}
+
+.game-icon{
+    height:100px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:50px;
+    margin-bottom:10px;
+}
+
+.download-btn{
+    width:100%;
+    border:0;
+    padding:10px;
+    border-radius:9px;
+    background:#3182ce;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.progress{
+    width:100%;
+    height:8px;
+    background:#444;
+    border-radius:5px;
+    overflow:hidden;
+    margin-top:10px;
+    display:none;
+}
+
+.progress-bar{
+    height:100%;
+    width:0;
+    background:#42a5f5;
+}
+
+/* GAMES */
+.game-area{
+    width:100%;
+    height:100%;
+    background:#101820;
+    position:relative;
+    overflow:hidden;
+}
+
+#clicker{
+    text-align:center;
+}
+
+.big-button{
+    font-size:80px;
+    border:0;
+    background:none;
+    cursor:pointer;
+}
+
+/* NOTES */
+textarea{
+    width:100%;
+    height:300px;
+    resize:none;
+    background:#151922;
+    color:white;
+    border:1px solid #444;
+    border-radius:10px;
+    padding:15px;
+}
+
+/* CALCULATOR */
+.calc{
+    max-width:300px;
+    margin:auto;
+}
+
+#calcDisplay{
+    width:100%;
+    padding:15px;
+    font-size:25px;
+    background:#111;
+    color:white;
+    border:0;
+    border-radius:10px;
+    margin-bottom:10px;
+    text-align:right;
+}
+
+.calc-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:7px;
+}
+
+.calc-grid button{
+    padding:18px 5px;
+    border:0;
+    border-radius:9px;
+    background:#3b3b45;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{
+    width:9px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#666;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="desktop">
+
+<div id="topbar">
+    <div id="cosLogo">COS</div>
+    <div>Continent OS</div>
+    <div id="clock"></div>
+</div>
+
+<div class="desktop-icons">
+
+    <div class="desktop-icon" ondblclick="openApp('settings')">
+        <span class="icon">⚙️</span>
+        <span class="label">Settings</span>
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('store')">
+        <span class="icon">🛍️</span>
+        <span class="label">Japstore</span>
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('notes')">
+        <span class="icon">📝</span>
+        <span class="label">Notes</span>
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('calculator')">
+        <span class="icon">🧮</span>
+        <span class="label">Calculator</span>
+    </div>
+
+</div>
+
+<!-- SETTINGS -->
+<div class="window" id="settings">
+    <div class="titlebar">
+        <div class="traffic">
+            <button class="close" onclick="closeApp('settings')"></button>
+            <button class="minimize" onclick="minimizeApp('settings')"></button>
+            <button class="fullscreen" onclick="toggleFullscreen('settings')"></button>
+        </div>
+        <div class="window-title">Settings</div>
+    </div>
+
+    <div class="window-content">
+
+        <div class="setting-section">
+            <h2>Wallpaper</h2>
+            <p>Choose your COS desktop wallpaper.</p>
+
+            <div class="wallpapers">
+
+                <div class="wallpaper wp1"
+                     title="Blue Purple"
+                     onclick="setWallpaper('wp1')"></div>
+
+                <div class="wallpaper wp2"
+                     title="Sunset"
+                     onclick="setWallpaper('wp2')"></div>
+
+                <div class="wallpaper wp3"
+                     title="Ocean"
+                     onclick="setWallpaper('wp3')"></div>
+
+                <div class="wallpaper wp4"
+                     title="Green"
+                     onclick="setWallpaper('wp4')"></div>
+
+                <!-- FOUR NEW MESH GRADIENTS -->
+
+                <div class="wallpaper mesh1"
+                     title="Mesh Gradient 1"
+                     onclick="setWallpaper('mesh1')"></div>
+
+                <div class="wallpaper mesh2"
+                     title="Mesh Gradient 2"
+                     onclick="setWallpaper('mesh2')"></div>
+
+                <div class="wallpaper mesh3"
+                     title="Mesh Gradient 3"
+                     onclick="setWallpaper('mesh3')"></div>
+
+                <div class="wallpaper mesh4"
+                     title="Mesh Gradient 4"
+                     onclick="setWallpaper('mesh4')"></div>
+
+            </div>
+        </div>
+
+        <div class="setting-section">
+            <h2>Display</h2>
+            <p>Double-click the shelf to show or hide it.</p>
+            <button onclick="toggleShelf()">Toggle Shelf</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- JAPSTORE -->
+<div class="window" id="store">
+
+    <div class="titlebar">
+        <div class="traffic">
+            <button class="close" onclick="closeApp('store')"></button>
+            <button class="minimize" onclick="minimizeApp('store')"></button>
+            <button class="fullscreen" onclick="toggleFullscreen('store')"></button>
+        </div>
+        <div class="window-title">Japstore</div>
+    </div>
+
+    <div class="window-content">
+
+        <h1>🛍️ Japstore</h1>
+        <p>Download and install apps and games for COS.</p>
+
+        <div class="store-grid">
+
+            <div class="game-card">
+                <div class="game-icon" style="background:#172554;">🧱</div>
+                <h3>Block Breaker</h3>
+                <p>Break blocks and beat your high score.</p>
+
+                <button class="download-btn"
+                        onclick="downloadGame('block')">
+                    Download
+                </button>
+
+                <div class="progress" id="progress-block">
+                    <div class="progress-bar" id="bar-block"></div>
+                </div>
+
+                <p id="status-block"></p>
+            </div>
+
+            <div class="game-card">
+                <div class="game-icon" style="background:#312e81;">🚗</div>
+                <h3>Neon Racer</h3>
+                <p>Drive through the neon highway.</p>
+
+                <button class="download-btn"
+                        onclick="downloadGame('racer')">
+                    Download
+                </button>
+
+                <div class="progress" id="progress-racer">
+                    <div class="progress-bar" id="bar-racer"></div>
+                </div>
+
+                <p id="status-racer"></p>
+            </div>
+
+            <div class="game-card">
+                <div class="game-icon" style="background:#14532d;">🎯</div>
+                <h3>Target Challenge</h3>
+                <p>Hit the targets before time runs out.</p>
+
+                <button class="download-btn"
+                        onclick="downloadGame('target')">
+                    Download
+                </button>
+
+                <div class="progress" id="progress-target">
+                    <div class="progress-bar" id="bar-target"></div>
+                </div>
+
+                <p id="status-target"></p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- NOTES -->
+<div class="window" id="notes">
+
+    <div class="titlebar">
+        <div class="traffic">
+            <button class="close" onclick="closeApp('notes')"></button>
+            <button class="minimize" onclick="minimizeApp('notes')"></button>
+            <button class="fullscreen" onclick="toggleFullscreen('notes')"></button>
+        </div>
+        <div class="window-title">Notes</div>
+    </div>
+
+    <div class="window-content">
+        <h1>📝 Notes</h1>
+        <textarea placeholder="Write your notes here..."></textarea>
+    </div>
+
+</div>
+
+<!-- CALCULATOR -->
+<div class="window" id="calculator">
+
+    <div class="titlebar">
+        <div class="traffic">
+            <button class="close" onclick="closeApp('calculator')"></button>
+            <button class="minimize" onclick="minimizeApp('calculator')"></button>
+            <button class="fullscreen" onclick="toggleFullscreen('calculator')"></button>
+        </div>
+        <div class="window-title">Calculator</div>
+    </div>
+
+    <div class="window-content">
+
+        <h1>🧮 Calculator</h1>
+
+        <div class="calc">
+
+            <input id="calcDisplay" readonly>
+
+            <div class="calc-grid">
+
+                <button onclick="calcClear()">C</button>
+                <button onclick="calcAdd('(')">(</button>
+                <button onclick="calcAdd(')')">)</button>
+                <button onclick="calcAdd('/')">÷</button>
+
+                <button onclick="calcAdd('7')">7</button>
+                <button onclick="calcAdd('8')">8</button>
+                <button onclick="calcAdd('9')">9</button>
+                <button onclick="calcAdd('*')">×</button>
+
+                <button onclick="calcAdd('4')">4</button>
+                <button onclick="calcAdd('5')">5</button>
+                <button onclick="calcAdd('6')">6</button>
+                <button onclick="calcAdd('-')">−</button>
+
+                <button onclick="calcAdd('1')">1</button>
+                <button onclick="calcAdd('2')">2</button>
+                <button onclick="calcAdd('3')">3</button>
+                <button onclick="calcAdd('+')">+</button>
+
+                <button onclick="calcAdd('0')">0</button>
+                <button onclick="calcAdd('.')">.</button>
+                <button onclick="calculate()">=</button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- BLOCK BREAKER -->
+<div class="window" id="block">
+
+    <div class="titlebar">
+        <div class="traffic">
+            <button class="close" onclick="closeApp('block')"></button>
+            <button class="minimize" onclick="minimizeApp('block')"></button>
+            <button class="fullscreen" onclick="toggleFullscreen('block')"></button>
+        </div>
+        <div class="window-title">Block Breaker</div>
+    </div>
+
+    <div class="window-content" style="padding:0">
+
+        <div class="game-area" id="blockGame">
+
+            <canvas id="blockCanvas"></canvas>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- NEON RACER -->
+<div class="window" id="racer">
+
+    <div class="titlebar">
+        <div class="traffic">
+            <button class="close" onclick="closeApp('racer')"></button>
+            <button class="minimize" onclick="minimizeApp('racer')"></button>
+            <button class="fullscreen" onclick="toggleFullscreen('racer')"></button>
+        </div>
+        <div class="window-title">Neon Racer</div>
+    </div>
+
+    <div class="window-content" style="padding:0">
+
+        <div class="game-area">
+
+            <canvas id="racerCanvas"></canvas>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- TARGET GAME -->
+<div class="window" id="target">
+
+    <div class="titlebar">
+        <div class="traffic">
+            <button class="close" onclick="closeApp('target')"></button>
+            <button class="minimize" onclick="minimizeApp('target')"></button>
+            <button class="fullscreen" onclick="toggleFullscreen('target')"></button>
+        </div>
+        <div class="window-title">Target Challenge</div>
+    </div>
+
+    <div class="window-content">
+
+        <div id="clicker">
+
+            <h1>🎯 Target Challenge</h1>
+
+            <p id="targetScore">Score: 0</p>
+
+            <button class="big-button"
+                    onclick="hitTarget()">
+                🎯
+            </button>
+
+            <p>Click the target as many times as you can!</p>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- CONTROL CENTER -->
+<div id="controlCenter">
+
+    <h3>Control Center</h3>
+
+    <div class="wifi" onclick="connectWifi()">
+        📶 <b>Zeeshan</b>
+        <div id="wifiStatus" class="status">
+            Not Connected
+        </div>
+    </div>
+
+    <br>
+
+    <button onclick="toggleShelf()">
+        Show / Hide Shelf
+    </button>
+
+</div>
+
+<!-- SHELF -->
+<div id="shelf"
+     ondblclick="toggleShelf()">
+
+    <div class="shelf-icon"
+         title="Settings"
+         onclick="openApp('settings')">
+        ⚙️
+    </div>
+
+    <div class="shelf-icon"
+         title="Japstore"
+         onclick="openApp('store')">
+        🛍️
+    </div>
+
+    <div class="shelf-icon"
+         title="Notes"
+         onclick="openApp('notes')">
+        📝
+    </div>
+
+    <div class="shelf-icon"
+         title="Calculator"
+         onclick="openApp('calculator')">
+        🧮
+    </div>
+
+    <div class="shelf-icon"
+         title="Control Center"
+         onclick="toggleControlCenter()">
+        🎛️
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+/* CLOCK */
+
+function updateClock(){
+
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString([],{
+            hour:"2-digit",
+            minute:"2-digit"
+        });
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+
+/* WALLPAPER */
+
+function setWallpaper(type){
+
+    const desktop =
+        document.getElementById("desktop");
+
+    desktop.className = "";
+
+    if(type){
+        desktop.classList.add(type);
+    }
+
+    localStorage.setItem("cosWallpaper",type);
+
+    if(type==="wp1")
+        desktop.style.background =
+        "linear-gradient(135deg,#111827,#2563eb,#9333ea)";
+
+    if(type==="wp2")
+        desktop.style.background =
+        "linear-gradient(135deg,#ff512f,#dd2476,#7b2ff7)";
+
+    if(type==="wp3")
+        desktop.style.background =
+        "linear-gradient(135deg,#00c6ff,#0072ff,#00f2fe)";
+
+    if(type==="wp4")
+        desktop.style.background =
+        "linear-gradient(135deg,#11998e,#38ef7d,#f9f047)";
+
+    if(type==="mesh1")
+        desktop.style.background =
+        "radial-gradient(circle at 20% 30%,#ff6b6b 0 20%,transparent 50%),radial-gradient(circle at 80% 20%,#845ef7 0 20%,transparent 50%),radial-gradient(circle at 60% 80%,#22b8cf 0 20%,transparent 50%),linear-gradient(135deg,#111827,#343a40)";
+
+    if(type==="mesh2")
+        desktop.style.background =
+        "radial-gradient(circle at 15% 80%,#ff922b 0 20%,transparent 52%),radial-gradient(circle at 80% 20%,#f06595 0 20%,transparent 50%),radial-gradient(circle at 60% 60%,#845ef7 0 25%,transparent 55%),linear-gradient(135deg,#301934,#15152b)";
+
+    if(type==="mesh3")
+        desktop.style.background =
+        "radial-gradient(circle at 25% 20%,#12b886 0 20%,transparent 50%),radial-gradient(circle at 85% 70%,#228be6 0 25%,transparent 55%),radial-gradient(circle at 50% 90%,#be4bdb 0 20%,transparent 55%),linear-gradient(135deg,#071a2b,#102a43)";
+
+    if(type==="mesh4")
+        desktop.style.background =
+        "radial-gradient(circle at 80% 25%,#fcc419 0 18%,transparent 50%),radial-gradient(circle at 20% 75%,#f03e3e 0 23%,transparent 55%),radial-gradient(circle at 55% 50%,#7048e8 0 25%,transparent 55%),linear-gradient(135deg,#19162b,#32194f)";
+}
+
+const savedWallpaper =
+    localStorage.getItem("cosWallpaper");
+
+if(savedWallpaper){
+    setWallpaper(savedWallpaper);
+}
+
+
+/* APPS */
+
+function openApp(id){
+
+    const app =
+        document.getElementById(id);
+
+    app.classList.add("active");
+
+    app.style.display="flex";
+
+    if(id==="block")
+        startBlockGame();
+
+    if(id==="racer")
+        startRacer();
+
+}
+
+function closeApp(id){
+
+    const app =
+        document.getElementById(id);
+
+    app.classList.remove("active");
+
+    app.style.display="none";
+}
+
+function minimizeApp(id){
+
+    closeApp(id);
+
+}
+
+function toggleFullscreen(id){
+
+    const app =
+        document.getElementById(id);
+
+    if(app.classList.contains("fullscreen-window")){
+
+        app.classList.remove("fullscreen-window");
+
+        app.style.width="700px";
+        app.style.height="500px";
+        app.style.left="50%";
+        app.style.top="50%";
+
+    }else{
+
+        app.classList.add("fullscreen-window");
+
+        app.style.width="100%";
+        app.style.height="calc(100% - 30px)";
+        app.style.left="50%";
+        app.style.top="calc(50% + 15px)";
+
+    }
+
+}
+
+
+/* SHELF */
+
+let shelfHidden=false;
+
+function toggleShelf(){
+
+    const shelf =
+        document.getElementById("shelf");
+
+    shelfHidden=!shelfHidden;
+
+    shelf.classList.toggle(
+        "hidden-shelf",
+        shelfHidden
+    );
+
+    localStorage.setItem(
+        "cosShelfHidden",
+        shelfHidden
+    );
+}
+
+if(localStorage.getItem("cosShelfHidden")==="true"){
+
+    shelfHidden=true;
+
+    document
+        .getElementById("shelf")
+        .classList.add("hidden-shelf");
+}
+
+
+/* CONTROL CENTER */
+
+function toggleControlCenter(){
+
+    const cc =
+        document.getElementById("controlCenter");
+
+    cc.style.display =
+        cc.style.display==="block"
+        ? "none"
+        : "block";
+}
+
+
+/* WIFI */
+
+function connectWifi(){
+
+    const status =
+        document.getElementById("wifiStatus");
+
+    status.textContent =
+        "Connecting...";
+
+    setTimeout(()=>{
+
+        status.textContent =
+            "✓ Connected to Zeeshan";
+
+    },20000);
+
+}
+
+
+/* JAPSTORE DOWNLOAD */
+
+function downloadGame(game){
+
+    const progress =
+        document.getElementById(
+            "progress-"+game
+        );
+
+    const bar =
+        document.getElementById(
+            "bar-"+game
+        );
+
+    const status =
+        document.getElementById(
+            "status-"+game
+        );
+
+    progress.style.display="block";
+
+    status.textContent=
+        "Downloading...";
+
+    let value=0;
+
+    const timer=setInterval(()=>{
+
+        value += Math.random()*7;
+
+        if(value>=100){
+
+            value=100;
+
+            clearInterval(timer);
+
+            status.textContent=
+                "Installing...";
+
+            setTimeout(()=>{
+
+                status.textContent=
+                    "✓ Installed";
+
+                if(game==="block")
+                    openApp("block");
+
+                if(game==="racer")
+                    openApp("racer");
+
+                if(game==="target")
+                    openApp("target");
+
+            },1500);
+
+        }
+
+        bar.style.width=value+"%";
+
+    },250);
+
+}
+
+
+/* CALCULATOR */
+
+function calcAdd(value){
+
+    document.getElementById(
+        "calcDisplay"
+    ).value += value;
+}
+
+function calcClear(){
+
+    document.getElementById(
+        "calcDisplay"
+    ).value="";
+}
+
+function calculate(){
+
+    const display =
+        document.getElementById(
+            "calcDisplay"
+        );
+
+    try{
+
+        display.value =
+            Function(
+                "return "+display.value
+            )();
+
+    }catch{
+
+        display.value="Error";
+
+    }
+}
+
+
+/* TARGET GAME */
+
+let targetScore=0;
+
+function hitTarget(){
+
+    targetScore++;
+
+    document.getElementById(
+        "targetScore"
+    ).textContent=
+        "Score: "+targetScore;
+
+}
+
+
+/* BLOCK BREAKER */
+
+let blockAnimation;
+
+function startBlockGame(){
+
+    const canvas =
+        document.getElementById(
+            "blockCanvas"
+        );
+
+    const container =
+        document.getElementById(
+            "blockGame"
+        );
+
+    canvas.width =
+        container.clientWidth;
+
+    canvas.height =
+        container.clientHeight;
+
+    const ctx =
+        canvas.getContext("2d");
+
+    let x=canvas.width/2;
+    let y=canvas.height-45;
+
+    let dx=3;
+    let dy=-3;
+
+    let paddleW=100;
+    let paddleH=12;
+
+    let paddleX=
+        (canvas.width-paddleW)/2;
+
+    let bricks=[];
+
+    for(let r=0;r<5;r++){
+
+        for(let c=0;c<8;c++){
+
+            bricks.push({
+
+                x:c*(
+                    canvas.width/8
+                )+5,
+
+                y:r*25+35,
+
+                w:canvas.width/8-10,
+
+                h:18,
+
+                alive:true
+
+            });
+
+        }
+
+    }
+
+    function draw(){
+
+        ctx.clearRect(
+            0,0,
+            canvas.width,
+            canvas.height
+        );
+
+        ctx.fillStyle="#19c37d";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,y,
+            7,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+
+        ctx.fillStyle="#4dabf7";
+
+        ctx.fillRect(
+            paddleX,
+            canvas.height-25,
+            paddleW,
+            paddleH
+        );
+
+        bricks.forEach(b=>{
+
+            if(!b.alive)return;
+
+            ctx.fillStyle="#845ef7";
+
+            ctx.fillRect(
+                b.x,
+                b.y,
+                b.w,
+                b.h
+            );
+
+        });
+
+        x+=dx;
+        y+=dy;
+
+        if(
+            x<7 ||
+            x>canvas.width-7
+        )
+            dx=-dx;
+
+        if(y<7)
+            dy=-dy;
+
+        if(
+            y>canvas.height-35 &&
+            x>paddleX &&
+            x<paddleX+paddleW
+        )
+            dy=-dy;
+
+        if(y>canvas.height){
+
+            x=canvas.width/2;
+            y=canvas.height-45;
+
+        }
+
+        bricks.forEach(b=>{
+
+            if(
+                b.alive &&
+                x>b.x &&
+                x<b.x+b.w &&
+                y>b.y &&
+                y<b.y+b.h
+            ){
+
+                b.alive=false;
+                dy=-dy;
+
+            }
+
+        });
+
+        blockAnimation=
+            requestAnimationFrame(draw);
+
+    }
+
+    cancelAnimationFrame(blockAnimation);
+
+    draw();
+
+    canvas.onmousemove=function(e){
+
+        const rect =
+            canvas.getBoundingClientRect();
+
+        paddleX=
+            e.clientX-
+            rect.left-
+            paddleW/2;
+
+        if(paddleX<0)
+            paddleX=0;
+
+        if(
+            paddleX>
+            canvas.width-paddleW
+        )
+            paddleX=
+                canvas.width-paddleW;
+
+    };
+
+}
+
+
+/* NEON RACER */
+
+let racerAnimation;
+
+function startRacer(){
+
+    const canvas=
+        document.getElementById(
+            "racerCanvas"
+        );
+
+    const area=
+        canvas.parentElement;
+
+    canvas.width=
+        area.clientWidth;
+
+    canvas.height=
+        area.clientHeight;
+
+    const ctx=
+        canvas.getContext("2d");
+
+    let carX=
+        canvas.width/2-20;
+
+    let obstacles=[];
+
+    let keys={};
+
+    document.onkeydown=e=>{
+        keys[e.key.toLowerCase()]=true;
+    };
+
+    document.onkeyup=e=>{
+        keys[e.key.toLowerCase()]=false;
+    };
+
+    function draw(){
+
+        ctx.fillStyle="#070b18";
+
+        ctx.fillRect(
+            0,0,
+            canvas.width,
+            canvas.height
+        );
+
+        /* ROAD */
+
+        ctx.fillStyle="#171a2b";
+
+        ctx.fillRect(
+            canvas.width*.2,
+            0,
+            canvas.width*.6,
+            canvas.height
+        );
+
+        /* ROAD LINES */
+
+        ctx.strokeStyle="#555";
+
+        ctx.lineWidth=3;
+
+        for(
+            let y=0;
+            y<canvas.height;
+            y+=50
+        ){
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+                canvas.width/2,
+                y
+            );
+
+            ctx.lineTo(
+                canvas.width/2,
+                y+25
+            );
+
+            ctx.stroke();
+
+        }
+
+        if(keys["arrowleft"]||keys["a"])
+            carX-=5;
+
+        if(keys["arrowright"]||keys["d"])
+            carX+=5;
+
+        const left=
+            canvas.width*.2;
+
+        const right=
+            canvas.width*.8;
+
+        if(carX<left)
+            carX=left;
+
+        if(carX>right-40)
+            carX=right-40;
+
+        /* CAR */
+
+        ctx.fillStyle="#00e5ff";
+
+        ctx.fillRect(
+            carX,
+            canvas.height-90,
+            40,
+            65
+        );
+
+        ctx.fillStyle="#ff1744";
+
+        ctx.fillRect(
+            carX+7,
+            canvas.height-82,
+            26,
+            15
+        );
+
+        /* OBSTACLES */
+
+        if(Math.random()<.025){
+
+            obstacles.push({
+
+                x:
+                    left+
+                    Math.random()*
+                    (right-left-40),
+
+                y:-70
+
+            });
+
+        }
+
+        obstacles.forEach(o=>{
+
+            o.y+=5;
+
+            ctx.fillStyle="#ff4081";
+
+            ctx.fillRect(
+                o.x,
+                o.y,
+                40,
+                65
+            );
+
+        });
+
+        obstacles=
+            obstacles.filter(
+                o=>o.y<canvas.height+100
+            );
+
+        racerAnimation=
+            requestAnimationFrame(draw);
+
+    }
+
+    cancelAnimationFrame(racerAnimation);
+
+    draw();
+
+}
+
+</script>
+
+</body>
+</html>
+```
